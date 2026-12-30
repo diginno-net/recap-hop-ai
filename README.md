@@ -16,7 +16,7 @@ Từ file ghi âm hoặc video họp ra chữ, rồi ra biên bản có việc, 
 2. Bấm **Transcribe a file…**, chọn file ghi âm hoặc video. Lần đầu nó tải bộ nghe khoảng 37 MB.
 3. Chép chữ ra, che tên và số tiền nếu cần, rồi dán vào ChatGPT, Claude hoặc Gemini kèm [câu lệnh recap](cau-lenh/recap.md).
 
-Thử ngày 30/12/2026: thả file vào thì trang không gửi dữ liệu nào ra ngoài, ngắt mạng vẫn chép được. Trang này của người làm TinyASR, không phải của Diginno.
+Thử ngày 30/12/2026: thả file vào thì trang không gửi dữ liệu nào ra ngoài, ngắt mạng vẫn chép được. Mới thử tới file 10 phút, file dài hơn thì nên dùng lệnh ở dưới. Trang này của người làm TinyASR, không phải của Diginno.
 
 ## Chạy bằng lệnh
 
