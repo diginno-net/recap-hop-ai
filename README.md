@@ -23,16 +23,25 @@ Thử ngày 30/12/2026: thả file vào thì trang không gửi dữ liệu nào
 Cần Python 3.9 trở lên và ffmpeg.
 
 ```bash
-# Trên máy
-uv tool install --python 3.12 tinyasr      # một lần, Linux x86-64 hoặc Mac chip M
-python3 chep.py hop.mp4
-
-# Bằng Gemini
 export API_KEY=...                          # lấy ở openrouter.ai/keys
-python3 chep.py hop.mp4 --gemini --nguoi "Lan, Minh" --tu-rieng "MISA, KiotViet"
+
+# Từ video ra thẳng recap: Gemini nghe, chép, rồi viết recap
+python3 chep.py hop.mp4 --gemini --recap --nguoi "Lan, Minh" --tu-rieng "MISA, KiotViet"
+
+# Không muốn gửi file ghi âm: máy mình chép, Gemini chỉ đọc phần chữ để viết recap
+uv tool install --python 3.12 tinyasr      # một lần, Linux x86-64 hoặc Mac chip M
+python3 chep.py hop.mp4 --recap
+
+# Không gửi gì đi hết: chỉ chép trên máy, không cần API_KEY
+python3 chep.py hop.mp4
 ```
 
-Dùng cổng khác kiểu OpenAI thì đặt thêm `API_BASE` và `MODEL`.
+Kết quả nằm cạnh file gốc: bản chép `hop.gemini.md` hoặc `hop.tren-may.md`, recap `hop.recap.md`.
+
+- Mặc định gọi Gemini qua OpenRouter. Dùng cổng khác kiểu OpenAI thì đặt thêm `API_BASE` và `MODEL`.
+- Video thì chỉ lấy phần tiếng, Gemini không nhìn slide hay màn hình chia sẻ.
+- Họp có lương, giá, thông tin khách thì đừng dùng `--recap`: phần chữ vẫn được gửi đi.
+- Recap vẫn có thể sót việc. Xem lại bảng việc và mục "câu cần nghe lại" trước khi gửi cho mọi người.
 
 ## Có hai bản chép thì so với nhau
 
@@ -45,6 +54,7 @@ Máy i5-14600K, không dùng card đồ hoạ, 30/12/2026.
 | Phép thử | Kết quả |
 |---|---|
 | Họp thật 33 phút, chép trên máy bằng lệnh | 50 giây |
+| Video họp đó, Gemini chép rồi viết recap (`--gemini --recap`) | 60 giây, đo qua một cổng Gemini khác, bản 3.7 Flash |
 | Cuộc họp đó, so chữ với bản Gemini | lệch khoảng 15% số từ, chưa có người nghe lại để chấm bên nào đúng |
 | File giọng đọc 10 phút, chép trên trang web | 27 giây |
 | 4 đoạn tổng 171 giây | TinyASR 7 giây, Whisper large-v3-turbo 72 giây |
@@ -53,7 +63,7 @@ Máy i5-14600K, không dùng card đồ hoạ, 30/12/2026.
 
 ## Trong bộ này
 
-- `chep.py`: chép ghi âm ra chữ theo hai cách trên.
+- `chep.py`: chép video, ghi âm ra chữ theo hai cách trên, rồi gọi Gemini viết recap.
 - `cau-lenh/`: câu lệnh recap và so hai bản chép.
 - `mau-bien-ban.md`: mẫu biên bản một trang.
 - `skill/SKILL.md`: để Claude Code, Codex hoặc OpenCode tự làm cả quy trình.
