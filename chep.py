@@ -65,7 +65,7 @@ def im_lang(mp3):
 def goi_gemini(noi_dung):
     """Trả về (chữ, USD). Lỗi thì ném RuntimeError kèm lý do đọc được."""
     base, model = os.environ.get("API_BASE", "https://openrouter.ai/api/v1").rstrip("/"), os.environ.get("MODEL", "google/gemini-3.8-flash")
-    than = json.dumps({"model": model, "temperature": 0, "messages": [{"role": "user", "content": noi_dung}]}).encode()
+    than = json.dumps({"model": model, "temperature": 0, "max_tokens": 16000, "messages": [{"role": "user", "content": noi_dung}]}).encode()
     ly_do = ""
     for lan in range(3):
         if lan:
@@ -75,11 +75,14 @@ def goi_gemini(noi_dung):
                 "Authorization": "Bearer " + os.environ["API_KEY"], "Content-Type": "application/json", "User-Agent": "recap-hop-ai/1.1"})
             d = json.load(urllib.request.urlopen(q, timeout=240))
             chu = (d["choices"][0]["message"]["content"] or "").strip()
+            if d["choices"][0].get("finish_reason") == "length":
+                ly_do = "Gemini trả lời quá dài nên bị cắt"
+                break
             if chu:
                 return chu, (d.get("usage") or {}).get("cost") or 0
             ly_do = "Gemini trả về rỗng"
         except urllib.error.HTTPError as e:
-            ly_do = {401: "sai API_KEY", 402: "tài khoản hết tiền", 403: "khoá không được dùng model này", 404: "không có model này"}.get(e.code, f"lỗi {e.code}")
+            ly_do = {401: "sai API_KEY", 402: "tài khoản hoặc khoá không đủ tiền (OpenRouter cần còn ít nhất 0,5 USD mới nhận file âm thanh)", 403: "khoá không được dùng model này", 404: "không có model này"}.get(e.code, f"lỗi {e.code}")
             if e.code not in (429, 500, 502, 503):
                 break
         except (OSError, KeyError, IndexError, ValueError, TypeError) as e:

@@ -38,7 +38,7 @@ python3 chep.py hop.mp4
 
 Kết quả nằm cạnh file gốc: bản chép `hop.gemini.md` hoặc `hop.tren-may.md`, recap `hop.recap.md`.
 
-- Mặc định gọi Gemini qua OpenRouter. Dùng cổng khác kiểu OpenAI thì đặt thêm `API_BASE` và `MODEL`.
+- Mặc định gọi Gemini qua OpenRouter. Tài khoản cần còn ít nhất 0,5 USD thì OpenRouter mới nhận file âm thanh, dù mỗi cuộc họp tốn ít hơn thế. Dùng cổng khác kiểu OpenAI thì đặt thêm `API_BASE` và `MODEL`.
 - Video thì chỉ lấy phần tiếng, Gemini không nhìn slide hay màn hình chia sẻ.
 - Họp có lương, giá, thông tin khách thì đừng dùng `--recap`: phần chữ vẫn được gửi đi.
 - Recap vẫn có thể sót việc. Xem lại bảng việc và mục "câu cần nghe lại" trước khi gửi cho mọi người.
