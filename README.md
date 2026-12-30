@@ -1,0 +1,61 @@
+# Recap họp bằng AI, tiếng Việt
+
+Từ file ghi âm hoặc video họp ra chữ, rồi ra biên bản có việc, người làm, hạn. Có hai cách chép:
+
+| | Chép trên máy | Chép bằng Gemini |
+|---|---|---|
+| File ghi âm | **không rời máy** | gửi lên mạng |
+| Chi phí | 0đ | khoảng 2.000đ cho cuộc họp 33 phút (ước tính theo giá niêm yết của OpenRouter) |
+| Tách ai nói câu nào | không | có |
+| Tên riêng, từ tiếng Anh | hay sai | tốt hơn, dặn trước được |
+| Nên dùng khi | họp có lương, giá, thông tin khách | họp được phép gửi file đi, cần biên bản kỹ |
+
+## Không cần cài gì
+
+1. Mở [trang TinyASR](https://dkaraush.github.io/tinyasr/web/) trên máy tính, chọn **Vietnamese**.
+2. Bấm **Transcribe a file…**, chọn file ghi âm hoặc video. Lần đầu nó tải bộ nghe khoảng 37 MB.
+3. Chép chữ ra, che tên và số tiền nếu cần, rồi dán vào ChatGPT, Claude hoặc Gemini kèm [câu lệnh recap](cau-lenh/recap.md).
+
+Thử ngày 30/12/2026: thả file vào thì trang không gửi dữ liệu nào ra ngoài, ngắt mạng vẫn chép được. Trang này của người làm TinyASR, không phải của Diginno.
+
+## Chạy bằng lệnh
+
+Cần Python 3.9 trở lên và ffmpeg.
+
+```bash
+# Trên máy
+uv tool install --python 3.12 tinyasr      # một lần, Linux x86-64 hoặc Mac chip M
+python3 chep.py hop.mp4
+
+# Bằng Gemini
+export API_KEY=...                          # lấy ở openrouter.ai/keys
+python3 chep.py hop.mp4 --gemini --nguoi "Lan, Minh" --tu-rieng "MISA, KiotViet"
+```
+
+Dùng cổng khác kiểu OpenAI thì đặt thêm `API_BASE` và `MODEL`.
+
+## Có hai bản chép thì so với nhau
+
+AI tóm tắt chỉ đọc chữ, không nghe file, nên câu nghe nhầm mà đọc vẫn xuôi thì nó tin luôn. Chép bằng cả hai cách rồi dùng [câu lệnh so hai bản](cau-lenh/so-hai-ban.md): nó chỉ ra những câu có ngày, tên, số tiền mà hai máy nghe khác nhau, bạn chỉ phải nghe lại mấy câu đó.
+
+## Số đo
+
+Máy i5-14600K, không dùng card đồ hoạ, 30/12/2026.
+
+| Phép thử | Kết quả |
+|---|---|
+| Họp thật 33 phút, chép trên máy bằng lệnh | 50 giây |
+| Cuộc họp đó, so chữ với bản Gemini | lệch khoảng 15% số từ, chưa có người nghe lại để chấm bên nào đúng |
+| File giọng đọc 10 phút, chép trên trang web | 27 giây |
+| 4 đoạn tổng 171 giây | TinyASR 7 giây, Whisper large-v3-turbo 72 giây |
+
+Đo ít, trên một máy. Đừng coi là chuẩn chung.
+
+## Trong bộ này
+
+- `chep.py`: chép ghi âm ra chữ theo hai cách trên.
+- `cau-lenh/`: câu lệnh recap và so hai bản chép.
+- `mau-bien-ban.md`: mẫu biên bản một trang.
+- `skill/SKILL.md`: để Claude Code, Codex hoặc OpenCode tự làm cả quy trình.
+
+Bộ nghe [TinyASR](https://github.com/dkaraush/tinyasr) và gói lệnh [tinyasr-python](https://github.com/yshalsager/tinyasr-python) là của tác giả khác, có giấy phép riêng. Phần còn lại do [Diginno](https://diginno.net/go/gh-recaphop-diginno) làm, giấy phép MIT.

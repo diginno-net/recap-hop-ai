@@ -1,0 +1,8 @@
+__pycache__/
+.env
+*.wav
+*.mp3
+*.m4a
+*.mp4
+*.tren-may.md
+*.gemini.md
