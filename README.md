@@ -5,7 +5,7 @@ Từ file ghi âm hoặc video họp ra chữ, rồi ra biên bản có việc, 
 | | Chép trên máy | Chép bằng Gemini |
 |---|---|---|
 | File ghi âm | **không rời máy** | gửi lên mạng |
-| Chi phí | 0đ | khoảng 2.000đ cho cuộc họp 33 phút (ước tính theo giá niêm yết của OpenRouter) |
+| Chi phí | 0đ | khoảng 3.000đ cho cuộc họp 33 phút, gồm cả viết recap (ước tính theo giá niêm yết của OpenRouter) |
 | Tách ai nói câu nào | không | có |
 | Tên riêng, từ tiếng Anh | hay sai | tốt hơn, dặn trước được |
 | Nên dùng khi | họp có lương, giá, thông tin khách | họp được phép gửi file đi, cần biên bản kỹ |
