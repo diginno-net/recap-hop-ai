@@ -33,6 +33,8 @@ Script tự lo các việc sau, đừng làm lại bằng tay:
 | Script báo | Làm gì |
 |---|---|
 | Còn đoạn chưa chép được | Chưa có bản chép mới, chưa viết recap. Chạy lại đúng lệnh cũ, chỉ đoạn lỗi bị gửi lại |
+| Khúc bị Google chặn, đã chép trên máy thay | Bộ lọc nội dung chặn nhầm. Bản chép vẫn đủ, nhưng khúc đó không có tên người nói: đưa vào danh sách cần nghe lại |
+| Đoạn bị Google chặn thì cài TinyASR | Chạy lại đúng lệnh cũ sau khi cài |
 | Khúc có ít chữ | Đưa mốc đó vào danh sách cần nghe lại |
 | Không đủ tiền | Báo người dùng. OpenRouter cần còn ít nhất 0,5 USD mới nhận âm thanh |
 | Sai API_KEY, khoá không được dùng model này | Báo người dùng, không tự đi tìm khoá khác trên máy |

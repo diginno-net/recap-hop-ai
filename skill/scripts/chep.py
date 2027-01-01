@@ -29,6 +29,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 MODEL = "google/gemini-3.8-flash,google/gemini-3.7-flash"
+CHAN = "bộ lọc nội dung của Google chặn giữa chừng"
 TU_TOI_THIEU = 60  # từ mỗi phút; người Việt nói chuyện khoảng 140, thấp hơn mức này thì có thể chép sót
 KHUC = 120  # giây mỗi khúc gửi Gemini: gửi cả buổi một lần thì dễ mất đoạn, và mốc phút dễ sai
 LENH = """Chép lại đúng lời nói trong đoạn ghi âm cuộc họp tiếng Việt này.
@@ -84,8 +85,8 @@ def goi_gemini(noi_dung):
                 d = json.load(urllib.request.urlopen(q, timeout=240))
                 chon = d["choices"][0]
                 chu = (chon["message"]["content"] or "").strip()
-                if chon.get("finish_reason") == "length":
-                    ly_do = "Gemini trả lời quá dài nên bị cắt"
+                if (het := chon.get("finish_reason") or "stop") != "stop":  # chữ nhận được chỉ là một phần, không dùng
+                    ly_do = {"length": "Gemini trả lời quá dài nên bị cắt", "content_filter": CHAN}.get(het, f"dừng giữa chừng ({het})")
                     break
                 if chu:
                     return chu, (d.get("usage") or {}).get("cost") or 0, model
@@ -96,6 +97,8 @@ def goi_gemini(noi_dung):
                     continue
                 ly_do = {401: "sai API_KEY", 402: "tài khoản hoặc khoá không đủ tiền (OpenRouter cần còn ít nhất 0,5 USD mới nhận file âm thanh)",
                          403: "khoá không được dùng model này", 404: "không có model này"}.get(e.code, f"lỗi {e.code}")
+                if e.code == 403 and re.search("safety|content_policy|PROHIBITED", e.read().decode(errors="replace"), re.I):
+                    ly_do = CHAN
                 if e.code in (401, 402):
                     raise RuntimeError(ly_do) from None
                 if e.code not in (429, 500, 502, 503):
@@ -131,13 +134,18 @@ def bang_gemini(wav, a):
     kho.mkdir(exist_ok=True)
     with ThreadPoolExecutor(4) as ex:
         kq = list(ex.map(lambda k: chep_khuc(k, a, kho), khuc))
+    for i, (c, tien, m) in enumerate(kq):  # bị chặn thì gửi lại cũng vậy: khúc đó chép trên máy nếu có TinyASR
+        if CHAN in c and shutil.which("tinyasr"):
+            kq[i] = ("[Google chặn khúc này, chép trên máy nên không có tên người nói]\n" + " ".join(x for _, x in tren_may(khuc[i], a)), tien, "TinyASR")
+            print(f"Khúc {moc(i * KHUC)} bị Google chặn, đã chép trên máy thay. Nên nghe lại khúc này.")
     print(f"Chép bằng: {', '.join(sorted({m for _, _, m in kq if m})) or 'không gọi được model nào'}")
     if tien := sum(t for _, t, _ in kq):
         print(f"Tiền chép: {tien:.4f} USD")
     if loi := [f"  {moc(i * KHUC)} {c}" for i, (c, _, _) in enumerate(kq) if c.startswith("[KHÔNG CHÉP ĐƯỢC")]:
         if not any(kho.iterdir()):
             kho.rmdir()
-        sys.exit("Còn đoạn chưa chép được, nên chưa ghi bản chép:\n" + "\n".join(loi) + "\nChạy lại đúng lệnh này, chỉ các đoạn đó bị gửi lại.")
+        sys.exit("Còn đoạn chưa chép được, nên chưa ghi bản chép:\n" + "\n".join(loi) + "\nChạy lại đúng lệnh này, chỉ các đoạn đó bị gửi lại."
+                 + ("\nĐoạn bị Google chặn thì cài TinyASR rồi chạy lại, máy sẽ tự chép đoạn đó." if any(CHAN in x for x in loi) else ""))
     shutil.rmtree(kho)
     dai = wav.stat().st_size / 32000  # wav 16 kHz, 16 bit, một kênh
     it = [moc(i * KHUC) for i, (c, _, _) in enumerate(kq)

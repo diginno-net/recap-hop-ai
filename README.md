@@ -42,6 +42,7 @@ Kết quả nằm cạnh file gốc: bản chép `hop.gemini.md` hoặc `hop.tre
 
 - Mặc định gọi Gemini qua OpenRouter. Tài khoản cần còn ít nhất 0,5 USD thì OpenRouter mới nhận file âm thanh, dù mỗi cuộc họp tốn ít hơn thế. Dùng cổng khác kiểu OpenAI thì đặt thêm `API_BASE` và `MODEL`.
 - Gemini 3.8 Flash không gọi được thì tự đổi sang 3.7 Flash.
+- Bộ lọc nội dung của Google đôi khi chặn nhầm một khúc bình thường (thử 7 file giọng đọc thì dính 1). Có cài TinyASR thì khúc đó tự chép trên máy và được ghi chú, chưa cài thì lệnh báo đúng khúc nào.
 - Mạng rớt giữa chừng thì chạy lại đúng lệnh cũ, chỉ khúc bị lỗi mới gửi lại.
 - Video thì chỉ lấy phần tiếng, Gemini không nhìn slide hay màn hình chia sẻ.
 - Họp có lương, giá, thông tin khách thì đừng dùng `--recap`: phần chữ vẫn được gửi đi.
